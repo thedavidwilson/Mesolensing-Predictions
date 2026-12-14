@@ -7,7 +7,7 @@ name = "mesolensing-predictions"
 version = "0.1.0"
 description = "Predicting 2027-2029 astrometric microlensing (mesolensing) mass-measurement events by cross-matching ESA Gaia DR4 high-proper-motion lenses against Nancy Grace Roman Space Telescope WFI background source catalogs."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "astrocut>=1.5.0",
     "astropy>=6.0",
