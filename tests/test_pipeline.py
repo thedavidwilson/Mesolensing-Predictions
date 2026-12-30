@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import polars as pl
 
 from mesolensing_predictions.gaia_client import GaiaLens
 from mesolensing_predictions.pipeline import (
     _clean_roman_background_table,
+    classify_postage_stamp,
     crossmatch_detector_catalog,
 )
 from mesolensing_predictions.roman_index import RomanProgramInfo, matching_l2_cal_key
@@ -19,6 +21,36 @@ def test_matching_l2_cal_key_maps_correctly() -> None:
     assert matching_l2_cal_key(l4) == (
         "roman/public/1054/L2/r0105401001001001001_0001_wfi01_f146_cal.asdf"
     )
+    l4_coadd = "roman/public/1054/L4/r01054_p_v01002001001001_267m27x29y35_f146_cat.parquet"
+    assert matching_l2_cal_key(l4_coadd) == (
+        "roman/public/1054/L3/r01054_p_v01002001001001_267m27x29y35_f146_coadd.asdf"
+    )
+
+
+def test_classify_postage_stamp_rejects_diffraction_spikes_and_keeps_clean_psf() -> None:
+    rng = np.random.default_rng(7)
+    yy, xx = np.mgrid[:33, :33]
+    # 1. Clean isolated Gaussian PSF (sigma = 1.1 pix, SNR ~ 20)
+    clean_stamp = rng.normal(10.0, 1.0, size=(33, 33))
+    clean_stamp += 25.0 * np.exp(-0.5 * ((xx - 16) ** 2 + (yy - 16) ** 2) / 1.1**2)
+    status, snr, sep_pix, spike_ratio = classify_postage_stamp(clean_stamp, lens_sep_mas=800.0)
+    assert status == "clean_stamp_verified"
+    assert snr is not None and snr > 10.0
+    assert sep_pix is not None and sep_pix > 7.0
+    assert spike_ratio is not None and spike_ratio < 4.0
+
+    # 2. Horizontal diffraction spike running through center (like RM-1018-085120-6352)
+    spike_stamp = rng.normal(10.0, 1.0, size=(33, 33))
+    spike_stamp += 15.0 * np.exp(-0.5 * ((yy - 16) ** 2) / 1.2**2)
+    status_sp, _snr_sp, _sep_sp, spike_ratio_sp = classify_postage_stamp(
+        spike_stamp, lens_sep_mas=1100.0
+    )
+    assert status_sp == "diffraction_spike_rejected"
+    assert spike_ratio_sp is not None and spike_ratio_sp >= 4.0
+
+    # 3. Blended lens wing (< 2.0 pix separation)
+    status_bl, _, _, _ = classify_postage_stamp(clean_stamp, lens_sep_mas=180.0)
+    assert status_bl == "blended_lens_wing"
 
 
 def test_clean_roman_background_table_filters_artifacts() -> None:

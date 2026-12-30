@@ -11,6 +11,8 @@ from __future__ import annotations
 import csv
 import io
 import math
+import threading
+import time
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -21,8 +23,10 @@ from mesolensing_predictions.archive_cache import ArchiveQueryCache
 ESA_TAP_URL = "https://gea.esac.esa.int/tap-server/tap/sync"
 CFA_VIZIER_URL = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 
-# Session-level circuit breaker to avoid repeating 15s timeouts/503s on ESA TAP
-_ESA_DR4_UNAVAILABLE = False
+# Serialized rate-limiter for ESA Gaia TAP to avoid concurrent 503 throttling
+_ESA_LOCK = threading.Lock()
+_ESA_LAST_CALL = 0.0
+_ESA_CONSECUTIVE_FAILURES = 0
 
 VIZIER_DR3_COLUMNS = (
     "Source,RA_ICRS,DE_ICRS,e_RA_ICRS,e_DE_ICRS,"
@@ -30,7 +34,7 @@ VIZIER_DR3_COLUMNS = (
     "RADEcor,RAPlxcor,RApmRAcor,RApmDEcor,"
     "DEPlxcor,DEpmRAcor,DEpmDEcor,"
     "PlxpmRAcor,PlxpmDEcor,pmRApmDEcor,"
-    "Gmag,BP-RP,RUWE"
+    "Gmag,BP-RP,RUWE,NSS"
 )
 
 
@@ -64,6 +68,7 @@ class GaiaLens:
     phot_g_mean_mag: float | None = None
     bp_rp: float | None = None
     ruwe: float | None = None
+    non_single_star: int = 0
 
     @property
     def pm_total_mas_yr(self) -> float:
@@ -98,8 +103,15 @@ def _query_esa_dr4_cone(
     min_pm_mas_yr: float = 25.0,
     min_plx_snr: float = 5.0,
     max_ruwe: float = 1.4,
+    include_nearby_wd_bd: bool = True,
     timeout: float = 30.0,
 ) -> list[dict[str, Any]]:
+    global _ESA_LAST_CALL
+    pm_clause = (
+        f"(pm >= {min_pm_mas_yr:.2f} OR (pm >= 15.00 AND parallax >= 10.00))"
+        if include_nearby_wd_bd
+        else f"pm >= {min_pm_mas_yr:.2f}"
+    )
     query = (
         "SELECT source_id, ra, dec, ra_error, dec_error, "
         "parallax, parallax_error, pmra, pmra_error, pmdec, pmdec_error, "
@@ -109,21 +121,29 @@ def _query_esa_dr4_cone(
         "phot_g_mean_mag, bp_rp, ruwe "
         "FROM gaiadr4.gaia_source "
         f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra_deg:.6f}, {dec_deg:.6f}, {radius_deg:.4f})) = 1 "
-        f"AND pm >= {min_pm_mas_yr:.2f} "
+        f"AND {pm_clause} "
         f"AND parallax_over_error >= {min_plx_snr:.2f} "
+        f"AND parallax_error < 1.0 "
+        f"AND visibility_periods_used >= 10 "
         f"AND ruwe IS NOT NULL AND ruwe < {max_ruwe:.2f}"
     )
-    resp = httpx.get(
-        ESA_TAP_URL,
-        params={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query},
-        timeout=timeout,
-    )
+    with _ESA_LOCK:
+        elapsed = time.monotonic() - _ESA_LAST_CALL
+        if elapsed < 1.0:
+            time.sleep(1.0 - elapsed)
+        resp = httpx.get(
+            ESA_TAP_URL,
+            params={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query},
+            timeout=timeout,
+        )
+        _ESA_LAST_CALL = time.monotonic()
     resp.raise_for_status()
     reader = csv.DictReader(io.StringIO(resp.text))
     rows: list[dict[str, Any]] = []
     for r in reader:
         if not r.get("source_id"):
             continue
+        nss_raw = _safe_float(r.get("non_single_star"), 0.0)
         rows.append(
             GaiaLens(
                 source_id=str(r["source_id"]).strip(),
@@ -152,6 +172,7 @@ def _query_esa_dr4_cone(
                 phot_g_mean_mag=_safe_opt_float(r.get("phot_g_mean_mag")),
                 bp_rp=_safe_opt_float(r.get("bp_rp")),
                 ruwe=_safe_opt_float(r.get("ruwe")),
+                non_single_star=int(nss_raw) if math.isfinite(nss_raw) else 0,
             ).to_dict()
         )
     return rows
@@ -165,9 +186,11 @@ def _query_vizier_dr3_cone(
     min_pm_mas_yr: float = 25.0,
     min_plx_snr: float = 5.0,
     max_ruwe: float = 1.4,
+    include_nearby_wd_bd: bool = True,
     timeout: float = 60.0,
 ) -> list[dict[str, Any]]:
     radius_arcmin = radius_deg * 60.0
+    pm_floor = min(min_pm_mas_yr, 15.0) if include_nearby_wd_bd else min_pm_mas_yr
     resp = httpx.get(
         CFA_VIZIER_URL,
         params={
@@ -175,7 +198,7 @@ def _query_vizier_dr3_cone(
             "-c": f"{ra_deg:.6f} {dec_deg:+.6f}",
             "-c.rm": f"{radius_arcmin:.2f}",
             "-out": VIZIER_DR3_COLUMNS,
-            "PM": f">={min_pm_mas_yr:.1f}",
+            "PM": f">={pm_floor:.1f}",
             "RPlx": f">={min_plx_snr:.1f}",
             "-out.max": "50000",
         },
@@ -199,12 +222,25 @@ def _query_vizier_dr3_cone(
             continue
         r = dict(zip(header, parts, strict=False))
         ruwe = _safe_opt_float(r.get("RUWE"))
-        if ruwe is not None and ruwe >= max_ruwe:
+        nss_raw = _safe_float(r.get("NSS"), 0.0)
+        nss_val = int(nss_raw) if math.isfinite(nss_raw) else 0
+        if nss_val == 0 and ruwe is not None and ruwe >= max_ruwe:
             continue
         plx = _safe_float(r.get("Plx"))
+        plx_err = _safe_float(r.get("e_Plx"), 99.0)
         pmra = _safe_float(r.get("pmRA"))
         pmdec = _safe_float(r.get("pmDE"))
-        if not (math.isfinite(plx) and plx > 0.0 and math.isfinite(pmra) and math.isfinite(pmdec)):
+        if not (
+            math.isfinite(plx)
+            and plx > 0.0
+            and math.isfinite(plx_err)
+            and plx_err < 1.0
+            and math.isfinite(pmra)
+            and math.isfinite(pmdec)
+        ):
+            continue
+        pm_tot = math.hypot(pmra, pmdec)
+        if pm_tot < min_pm_mas_yr and not (include_nearby_wd_bd and pm_tot >= 15.0 and plx >= 10.0):
             continue
         rows.append(
             GaiaLens(
@@ -234,6 +270,7 @@ def _query_vizier_dr3_cone(
                 phot_g_mean_mag=_safe_opt_float(r.get("Gmag")),
                 bp_rp=_safe_opt_float(r.get("BP-RP")),
                 ruwe=ruwe,
+                non_single_star=nss_val,
             ).to_dict()
         )
     return rows
@@ -247,6 +284,7 @@ def query_gaia_lenses_cone(
     min_pm_mas_yr: float = 25.0,
     min_plx_snr: float = 5.0,
     max_ruwe: float = 1.4,
+    include_nearby_wd_bd: bool = True,
     prefer_dr4: bool = True,
     cache: ArchiveQueryCache | None = None,
     force_refresh: bool = False,
@@ -259,24 +297,30 @@ def query_gaia_lenses_cone(
         "min_pm": min_pm_mas_yr,
         "min_plx_snr": min_plx_snr,
         "max_ruwe": max_ruwe,
+        "include_nearby_wd_bd": include_nearby_wd_bd,
         "prefer_dr4": prefer_dr4,
     }
 
     def _fetch() -> dict[str, Any]:
-        global _ESA_DR4_UNAVAILABLE
-        if prefer_dr4 and not _ESA_DR4_UNAVAILABLE:
-            try:
-                rows = _query_esa_dr4_cone(
-                    ra_deg,
-                    dec_deg,
-                    radius_deg,
-                    min_pm_mas_yr=min_pm_mas_yr,
-                    min_plx_snr=min_plx_snr,
-                    max_ruwe=max_ruwe,
-                )
-                return {"backend": "ESA_Gaia_DR4_TAP", "rows": rows}
-            except Exception:
-                _ESA_DR4_UNAVAILABLE = True
+        global _ESA_CONSECUTIVE_FAILURES
+        if prefer_dr4 and _ESA_CONSECUTIVE_FAILURES < 3:
+            for attempt in range(2):
+                try:
+                    rows = _query_esa_dr4_cone(
+                        ra_deg,
+                        dec_deg,
+                        radius_deg,
+                        min_pm_mas_yr=min_pm_mas_yr,
+                        min_plx_snr=min_plx_snr,
+                        max_ruwe=max_ruwe,
+                        include_nearby_wd_bd=include_nearby_wd_bd,
+                    )
+                    _ESA_CONSECUTIVE_FAILURES = 0
+                    return {"backend": "ESA_Gaia_DR4_TAP", "rows": rows}
+                except Exception:
+                    if attempt == 0:
+                        time.sleep(1.5)
+            _ESA_CONSECUTIVE_FAILURES += 1
         rows = _query_vizier_dr3_cone(
             ra_deg,
             dec_deg,
@@ -284,12 +328,13 @@ def query_gaia_lenses_cone(
             min_pm_mas_yr=min_pm_mas_yr,
             min_plx_snr=min_plx_snr,
             max_ruwe=max_ruwe,
+            include_nearby_wd_bd=include_nearby_wd_bd,
         )
         return {"backend": "CfA_VizieR_Gaia_DR3", "rows": rows}
 
     if cache is not None:
         payload = cache.get_or_fetch(
-            "gaia_lens_cone_dr4",
+            "gaia_lens_cone_dr4_clean",
             params,
             _fetch,
             force_refresh=force_refresh,

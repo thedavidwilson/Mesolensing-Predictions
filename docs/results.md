@@ -6,45 +6,49 @@
 
 <!-- sync-assert: data/pipeline_summary.json:funnel.roman_public_programs_indexed=44 -->
 <!-- sync-assert: data/pipeline_summary.json:funnel.roman_programs_swept=6 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.roman_detectors_swept=105 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.roman_sources_clean=2505089 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.gaia_lenses_queried=519 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.linear_close_pairs=27 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.unique_events_shift_ge_015=2 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.stamp_vetted_clean_events=0 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.roman_detectors_swept=108 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.roman_sources_clean=2692090 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.gaia_lenses_queried=1838 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.linear_close_pairs=40 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.unique_events_shift_ge_015=4 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.stamp_vetted_clean_events=1 -->
 
-## 1. Selection Funnel (Expanded 105-Detector Commissioning Sweep)
+## 1. Selection Funnel (108-Detector Live *Gaia* DR4 × *Roman* WFI Sweep)
 
-The live commissioning sweep (`scripts/run_sweep.py`) indexed all **44** public *Roman* WFI programs with `L4` catalogs on `s3://stpubdata/roman/public/` and cross-matched **105** WFI detectors across 6 dense Galactic Plane, Galactic Bulge, Anticenter, and LMC imaging programs (`1053`, `1019`, `1059`, `1054`, `1093`, `1018`) over the `2026.5–2036.0` window ($\beta_{\min} \le 1,500\text{ mas}$, $\delta\theta_{\max} \ge 0.10\text{ mas}$). Foreground lenses were retrieved from ESA *Gaia* DR4 TAP and CfA VizieR *Gaia* DR3 with full 5-parameter astrometric covariance matrices.
+The live commissioning sweep (`scripts/run_sweep.py`) indexed all **44** public *Roman* WFI programs with `L4` catalogs on `s3://stpubdata/roman/public/` and cross-matched all **108** WFI detectors across 6 dense Galactic Plane, Galactic Bulge, Anticenter, and LMC imaging programs (`1053`, `1019`, `1059`, `1054`, `1093`, `1018`) over the `2026.5–2036.0` window ($\beta_{\min} \le 1,500\text{ mas}$, $\delta\theta_{\max} \ge 0.10\text{ mas}$). All 6 programs ran 100% on live **ESA *Gaia* DR4 TAP** (`gaiadr4.gaia_source`, reference epoch `J2017.5`) with full 5-parameter astrometric covariance matrices, the expanded nearby white-dwarf / brown-dwarf cut ($\mu \ge 25\text{ mas yr}^{-1}$ or $\mu \ge 15\text{ mas yr}^{-1}$ with $\varpi_L \ge 10\text{ mas}$), and strict crowded-field astrometric quality gates ($\varpi_L / \sigma_{\varpi_L} \ge 5$, $\sigma_{\varpi_L} < 1.0\text{ mas}$, `visibility_periods_used >= 10`, `ruwe < 1.4`).
 
 | Stage | Criteria | Count |
 | :--- | :--- | :--- |
 | 1. *Roman* WFI Public Programs Indexed | Programs with `L4/*_cat.parquet` on `s3://stpubdata/roman/public/` | 44 |
-| 2. *Roman* Dense-Field Sweep | 6 Galactic Plane/Bulge/LMC programs, 105 WFI detectors | 2,505,089 clean PSF sources (2,779,100 raw) |
-| 3. *Gaia* Foreground Lenses | $\mu \ge 25\text{ mas yr}^{-1}$, $\varpi_L / \sigma_{\varpi_L} \ge 5$, `ruwe < 1.4` | 519 unique lenses (554 detector overlaps) |
-| 4. Linear Close-Approach Pairs | `2026.5–2036.0`, $\beta_{\min} \le 1,500\text{ mas}$, non-self-match ($\ge 200\text{ mas}$) | 27 |
-| 5. Deflection Threshold Candidates | L2 parallax refined, $\delta\theta_{\max} \ge 0.10\text{ mas}$ | 2 |
-| 6. Stamp-Vetted Clean Events | `L2` `_cal.asdf` local annulus SNR $\ge 5$ and resolved separation $\ge 2.0$ WFI pixels | 0 |
+| 2. *Roman* Dense-Field Sweep | 6 Galactic Plane/Bulge/LMC programs, 108 WFI detectors | 2,692,090 clean PSF sources (2,989,002 raw) |
+| 3. *Gaia* DR4 Foreground Lenses | Live `gaiadr4.gaia_source` centered on WFI focal plane | 1,838 unique lenses (775 inside detector footprints) |
+| 4. Linear Close-Approach Pairs | `2026.5–2036.0`, $\beta_{\min} \le 1,500\text{ mas}$, non-self-match ($\ge 200\text{ mas}$) | 40 |
+| 5. Deflection Threshold Candidates | L2 parallax refined, $\delta\theta_{\max} \ge 0.10\text{ mas}$ | 4 |
+| 6. Stamp-Vetted Clean Events | `L2` `_cal.asdf` pixel SNR $\ge 5$, resolved sep $\ge 2.0\text{ pix}$, 12-sector spike vet | 1 |
 
 ![Roman WFI Public Commissioning Programs Sky Map](../figures/roman_commissioning_sky_map.png)
 
-## 2. Swept *Roman* Commissioning Programs
+## 2. Swept *Roman* Commissioning Programs (*Gaia* DR4)
 
-| Program | Filter | Obs. Date | Galactic $(l, b)$ | WFI Detectors | *Gaia* Lenses | Candidates ($\ge 0.10\text{ mas}$) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `1053` | `F062` | 2026-09-28 | $(28.14^\circ, +0.43^\circ)$ | 18 | 86 | 0 |
-| `1019` | `F184` | 2026-11-16 | $(295.61^\circ, +0.45^\circ)$ | 18 | 82 | 0 |
-| `1059` | `F062` | 2026-10-23 | $(285.65^\circ, +0.68^\circ)$ | 18 | 167 | 0 |
-| `1054` | `F146` | 2026-09-15 | $(0.67^\circ, -1.40^\circ)$ | 18 | 65 | 1 |
-| `1093` | `F213` | 2026-10-15 | $(191.93^\circ, -4.68^\circ)$ | 17 | 54 | 0 |
-| `1018` | `F146` | 2026-11-17 | $(280.21^\circ, -32.55^\circ)$ | 16 | 65 | 1 |
+| Program | Filter | Obs. Date | Galactic $(l, b)$ | WFI Detectors | *Gaia* DR4 Lenses | Candidates ($\ge 0.10\text{ mas}$) | Stamp-Vetted Clean |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `1053` | `F062` | 2026-09-28 | $(28.14^\circ, +0.43^\circ)$ | 18 | 302 | 0 | 0 |
+| `1019` | `F184` | 2026-11-16 | $(295.61^\circ, +0.45^\circ)$ | 18 | 176 | 0 | 0 |
+| `1059` | `F062` | 2026-10-23 | $(285.65^\circ, +0.68^\circ)$ | 18 | 570 | 0 | 0 |
+| `1054` | `F146` | 2026-09-15 | $(0.67^\circ, -1.40^\circ)$ | 18 | 325 | 0 | 0 |
+| `1093` | `F213` | 2026-10-15 | $(191.93^\circ, -4.68^\circ)$ | 18 | 213 | 0 | 0 |
+| `1018` | `F146` | 2026-11-17 | $(280.21^\circ, -32.55^\circ)$ | 18 | 252 | 4 | 1 |
 
-## 3. Candidate Vetting Table & Cutouts
+## 3. Clean White-Dwarf Event & Candidate Vetting Table
 
-| Event ID | Program / Filter | *Gaia* Lens | Lens Class / Mass | $t_0$ (UTC) | $\beta_{\min}$ (mas) | $\theta_E$ (mas) | $\delta\theta_{\max}$ (mas) | `L2` Stamp Vet Status |
+**Primary clean event (`RM-1018-783488-4127`):** The nearby isolated cool white dwarf `Gaia DR4 4658081462134783488` ($G = 19.35$, $G_{\mathrm{BP}} - G_{\mathrm{RP}} = 1.16$, $M_G = 15.17$, $\varpi = 14.61 \pm 0.18\text{ mas}$ [$68.4\text{ pc}$], $\mu = 305.9\text{ mas yr}^{-1}$, `ruwe = 1.081`) approaches an isolated LMC background star (`AB = 19.04`, `F146`, `SNR = 715.1`, currently `21.23` WFI pixels away) on **2034-05-03** ($\pm 0.27\text{ yr}$) at $\beta_{\min} = 140.5 \pm 45.4\text{ mas}$, producing a predicted deflection of **$\delta\theta_{\max} = 0.521 \pm 0.220\text{ mas}$** ($P(\delta\theta_{\max} \ge 0.15\text{ mas}) = 99.7\%$; resolved shift at $\ge 2$ WFI pixels $= 0.334\text{ mas}$). Prior-discovery checks (`scripts/check_prior_discovery.py`) returned **0** prior hits across arXiv, Zenodo, and Skydex (`reports/prior_discovery_check.json`). A second-epoch *Roman* or archival position check is recommended to confirm zero background-star proper motion and rule out a wide co-moving companion.
+
+| Event ID | Program / Filter | *Gaia* DR4 Lens | Lens Class / Mass | $t_0$ (UTC) | $\beta_{\min}$ (mas) | $\theta_E$ (mas) | $\delta\theta_{\max}$ (mas) | `L2` Stamp Vet Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `RM-1018-085120-6352` | `1018` / `F146` (LMC) | `4658180624326085120` | MS ($0.907 \pm 0.109\,M_\odot$) | 2035-10-11 ($\pm 0.47\text{ yr}$) | $240.8 \pm 47.3$ | $5.60 \pm 0.38$ | $0.130 \pm 0.030$ | Rejected (`low_snr_rejected`, sep $= 10.84\text{ pix}$, annulus SNR $= 4.8$; `L2` cutout confirms horizontal diffraction spike from bright $G=12.2$ lens) |
-| `RM-1054-389568-9525` | `1054` / `F146` (Bulge) | `4062606580309389568` | MS ($0.544 \pm 0.065\,M_\odot$) | 2033-03-08 ($\pm 1.51\text{ yr}$) | $97.3 \pm 50.5$ | $3.27 \pm 0.21$ | $0.109 \pm 0.068$ | Rejected (`blended_lens_wing`, sep $= 1.95\text{ pix}$, `fwhm = 0.34 pix`, SNR $= 23.6$) |
+| **`RM-1018-783488-4127`** | `1018` / `F146` (LMC) | `4658081462134783488` | **WD** ($0.62 \pm 0.12\,M_\odot$) | **2034-05-03** ($\pm 0.27\text{ yr}$) | $140.5 \pm 45.4$ | $8.59 \pm 0.89$ | **$0.521 \pm 0.220$** | **Verified (`clean_stamp_verified`, sep $= 21.23\text{ pix}$, SNR $= 715.1$)** |
+| `RM-1018-537280-19933` | `1018` / `F146` (LMC) | `4658176634269537280` | MS ($0.258 \pm 0.031\,M_\odot$) | 2033-10-02 ($\pm 0.39\text{ yr}$) | $2.7 \pm 29.9$ | $3.52 \pm 0.21$ | $1.243 \pm 0.359$ | Rejected (`diffraction_spike_rejected`, SNR $= 8.3$, lens halo knot) |
+| `RM-1018-085120-6352` | `1018` / `F146` (LMC) | `4658180624326085120` | MS ($0.911 \pm 0.109\,M_\odot$) | 2035-10-12 ($\pm 0.47\text{ yr}$) | $242.9 \pm 48.3$ | $5.56 \pm 0.34$ | $0.127 \pm 0.031$ | Rejected (`diffraction_spike_rejected`, SNR $= 4.8$, horizontal spike) |
+| `RM-1018-783488-80517` | `1018` / `F146` (LMC) | `4658081462134783488` | WD ($0.62 \pm 0.12\,M_\odot$) | 2032-08-04 ($\pm 0.03\text{ yr}$) | $649.3 \pm 48.8$ | $8.59 \pm 0.84$ | $0.114 \pm 0.025$ | Rejected (`diffraction_spike_rejected`, SNR $= 21.3$, nearby bright star) |
 
 ![Roman L2 Postage-Stamp Cutout Vetting](../figures/candidate_cutout_vetting.png)
 
@@ -52,5 +56,6 @@ The live commissioning sweep (`scripts/run_sweep.py`) indexed all **44** public 
 
 ![Program 1054 Crowded-Field Flag and Depth Diagnostics](../figures/bulge_flag_diagnostics.png)
 
-1. **Crowded-field `is_extended` behavior:** In the Galactic Bulge (`1054`, `wfi01`), *Roman*'s segmentation-based `is_extended` flag marks 90.3% of detections (`17,298 / 19,158`) as extended due to neighboring PSF overlap, whereas 86.1% (`16,494`) succeed cleanly in PSF fitting (`psf_flags == 0`). Filtering on `psf_flags == 0` and `warning_flags == 0` recovers the full crowded-field background stellar sample.
-2. **Commissioning exposure & skycell coadd depth vs. Core Community Surveys:** Single commissioning exposures (`1054` `wfi01`, median `17.4 AB`) and commissioning `L4` skycell coadds (`r01054_p_*_cat.parquet`, median `17.8 AB`) do not yet reach the `AB ~ 26–27` depth of deep stacked `GBTDS` and `RGPS` surveys. Automated weekly sweeps (`.github/workflows/roman_sweep.yml`) are configured to re-index `s3://stpubdata/roman/public/` as deeper Core Community Survey fields become public.
+1. **WFI focal-plane offset from telescope boresight:** *Roman*'s `pointing.ra_v1`/`dec_v1` metadata tracks the telescope V1 boresight, which is offset by `~0.4–0.6 deg` from the WFI focal-plane center. Computing the exact empirical bounding circle from the loaded `L4` detector catalogs increased in-footprint *Gaia* DR4 lenses from `35` to `775`.
+2. **Crowded-field `is_extended` & *Gaia* DR4 parallax filtering:** In the Galactic Bulge (`1054`, `wfi01`), `is_extended` flags 90.3% of detections (`17,298 / 19,158`) as extended despite 86.1% having clean `psf_flags == 0` fits. On the *Gaia* DR4 side, requiring $\sigma_{\varpi_L} < 1.0\text{ mas}$ and `visibility_periods_used >= 10` cleanly eliminates spurious faint ($G > 20$) crowded-Bulge parallax solutions.
+3. **Commissioning depth vs. Core Community Surveys:** Single commissioning exposures (`1054` `wfi01`, median `17.4 AB`) and commissioning `L4` skycell coadds (`r01054_p_*_cat.parquet`, median `17.8 AB`) do not yet reach the `AB ~ 26–27` depth of deep stacked `GBTDS` and `RGPS` surveys. Automated weekly sweeps (`.github/workflows/roman_sweep.yml`) and `--coadds` mode are ready as deeper Core Community Survey fields become public.

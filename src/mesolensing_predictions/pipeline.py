@@ -126,11 +126,71 @@ def _clean_roman_background_table(df: pl.DataFrame) -> pl.DataFrame:
         exprs.append(pl.col("psf_flags").fill_null(0) == 0)
     if "ellipticity" in df.columns:
         exprs.append(pl.col("ellipticity").fill_null(0.0) < 0.60)
+    if "fwhm" in df.columns:
+        # Roman L4 `fwhm` is in arcseconds (WFI native scale 0.11"/pix -> >=0.08" rejects sub-pixel artifacts)
+        exprs.append(pl.col("fwhm").fill_null(0.20) >= 0.08)
 
     combined = exprs[0]
     for e in exprs[1:]:
         combined = combined & e
     return df.filter(combined)
+
+
+def classify_postage_stamp(
+    stamp: np.ndarray,
+    *,
+    lens_sep_mas: float,
+) -> tuple[str, float | None, float | None, float | None]:
+    """Classify a Roman L2/L3 postage stamp for real point-source vs diffraction-spike artifacts.
+
+    Returns `(status, peak_snr, lens_sep_pix, spike_ratio)`.
+    Computes:
+    1. Core peak-to-annulus SNR (r <= 2.2 px vs 5-12 px MAD background).
+    2. Azimuthal spike concentration in the 3-10 px ring across 8 angular sectors:
+       a genuine isolated point source is azimuthally uniform in the outer ring,
+       whereas a horizontal or diagonal diffraction spike concentrates excess flux
+       in 1-2 angular sectors (`spike_ratio >= 3.5` and excess > 2.5 sigma).
+    """
+    lens_sep_pix = lens_sep_mas / 110.0
+    cy, cx = stamp.shape[0] // 2, stamp.shape[1] // 2
+    yy, xx = np.ogrid[: stamp.shape[0], : stamp.shape[1]]
+    rr = np.hypot(xx - cx, yy - cy)
+    core = stamp[rr <= 2.2]
+    ann = stamp[(rr >= 5.0) & (rr <= 12.0)]
+    core_fin = core[np.isfinite(core)]
+    ann_fin = ann[np.isfinite(ann)]
+    if core_fin.size == 0 or ann_fin.size < 10:
+        return "stamp_nan_rejected", None, lens_sep_pix, None
+
+    bkg = float(np.median(ann_fin))
+    mad = float(np.median(np.abs(ann_fin - bkg)))
+    sigma = max(1.4826 * mad, 1e-9)
+    peak_snr = float((np.max(core_fin) - bkg) / sigma)
+
+    # Azimuthal 12-sector diffraction-spike check in the 3-10 pixel ring (90th percentile per sector)
+    angles = np.arctan2(yy - cy, xx - cx)
+    ring_mask = (rr >= 3.0) & (rr <= 10.0) & np.isfinite(stamp)
+    sector_vals: list[float] = []
+    edges = np.linspace(-math.pi, math.pi, 13)
+    for lo, hi in zip(edges[:-1], edges[1:], strict=False):
+        m = ring_mask & (angles >= lo) & (angles < hi)
+        if np.any(m):
+            sector_vals.append(float(np.percentile(stamp[m], 90.0) - bkg))
+    spike_ratio: float | None = None
+    if len(sector_vals) >= 8:
+        arr = np.asarray(sector_vals, dtype=float)
+        med_sec = float(np.median(arr))
+        mad_sec = max(1.4826 * float(np.median(np.abs(arr - med_sec))), sigma * 0.5)
+        max_excess = float(np.max(arr) - med_sec)
+        spike_ratio = max_excess / max(mad_sec, 1e-9)
+
+    if lens_sep_pix < 2.0:
+        return "blended_lens_wing", peak_snr, lens_sep_pix, spike_ratio
+    if spike_ratio is not None and spike_ratio >= 4.0 and peak_snr < 40.0:
+        return "diffraction_spike_rejected", peak_snr, lens_sep_pix, spike_ratio
+    if peak_snr < 5.0:
+        return "low_snr_rejected", peak_snr, lens_sep_pix, spike_ratio
+    return "clean_stamp_verified", peak_snr, lens_sep_pix, spike_ratio
 
 
 def vet_candidate_on_roman_l2(
@@ -141,12 +201,7 @@ def vet_candidate_on_roman_l2(
     lens_sep_mas: float,
     half_size: int = 16,
 ) -> tuple[str, float | None, float | None]:
-    """Perform lightweight postage-stamp pixel vetting on the matching Roman L2 `_cal.asdf`.
-
-    Uses `s3fs` range reads via `asdf` to extract a small `(2*half_size+1)^2` stamp
-    around `(x_psf, y_psf)` without downloading the full detector image, checking
-    for a real localized PSF peak above the local annulus background.
-    """
+    """Perform lightweight postage-stamp pixel vetting on the matching Roman L2/L3 ASDF."""
     if not (math.isfinite(x_psf) and math.isfinite(y_psf)):
         return "unvetted_no_pixel_xy", None, None
 
@@ -168,28 +223,10 @@ def vet_candidate_on_roman_l2(
     except Exception:
         return "catalog_vetted_no_l2", None, lens_sep_mas / 110.0
 
-    # Measure peak flux within 2 px of center vs median/MAD annulus (5-12 px)
-    cy, cx = stamp.shape[0] // 2, stamp.shape[1] // 2
-    yy, xx = np.ogrid[: stamp.shape[0], : stamp.shape[1]]
-    rr = np.hypot(xx - cx, yy - cy)
-    core = stamp[rr <= 2.2]
-    ann = stamp[(rr >= 5.0) & (rr <= 12.0)]
-    core_fin = core[np.isfinite(core)]
-    ann_fin = ann[np.isfinite(ann)]
-    if core_fin.size == 0 or ann_fin.size < 10:
-        return "stamp_nan_rejected", None, lens_sep_mas / 110.0
-
-    bkg = float(np.median(ann_fin))
-    mad = float(np.median(np.abs(ann_fin - bkg)))
-    sigma = max(1.4826 * mad, 1e-9)
-    peak_snr = float((np.max(core_fin) - bkg) / sigma)
-    lens_sep_pix = lens_sep_mas / 110.0
-
-    if peak_snr < 5.0:
-        return "low_snr_rejected", peak_snr, lens_sep_pix
-    if lens_sep_pix < 2.0:
-        return "blended_lens_wing", peak_snr, lens_sep_pix
-    return "clean_stamp_verified", peak_snr, lens_sep_pix
+    status, peak_snr, lens_sep_pix, _spike_ratio = classify_postage_stamp(
+        stamp, lens_sep_mas=lens_sep_mas
+    )
+    return status, peak_snr, lens_sep_pix
 
 
 def crossmatch_detector_catalog(
@@ -503,6 +540,7 @@ def run_commissioning_sweep(
     program_ids: list[str] | None = None,
     max_programs: int = 5,
     max_detectors_per_program: int = 6,
+    use_coadds: bool = False,
     t_window_min: float = 2026.5,
     t_window_max: float = 2031.0,
     max_beta_mas: float = 1000.0,
@@ -553,37 +591,71 @@ def run_commissioning_sweep(
             continue
 
         prog_cands: list[MesolensingCandidate] = []
-        prog_lenses_seen: set[str] = set()
-        prog_backend = ""
-        det_keys = prog.sample_l4_keys[:max_detectors_per_program]
+        raw_keys = (
+            prog.sample_coadd_l4_keys
+            if (use_coadds and prog.sample_coadd_l4_keys)
+            else prog.sample_l4_keys
+        )
+        det_keys = raw_keys[:max_detectors_per_program]
+        if not det_keys:
+            continue
 
-        def _process_detector(
-            l4_key: str,
-            _prog: RomanProgramInfo = prog,
-        ) -> tuple[list[MesolensingCandidate], dict[str, int], list[GaiaLens], str] | None:
+        # Read detector catalogs in parallel first to compute exact WFI focal-plane center & radius
+        # (Roman pointing.ra_v1/dec_v1 is the telescope boresight, offset ~0.4-0.6 deg from WFI)
+        def _load_cat(l4_key: str) -> tuple[str, pl.DataFrame] | None:
             try:
                 rdf = read_roman_l4_catalog(l4_key)
+                return (l4_key, rdf) if len(rdf) > 0 else None
             except Exception:
                 return None
-            if len(rdf) == 0:
-                return None
-            ra_col = "ra_psf" if "ra_psf" in rdf.columns else "ra"
-            dec_col = "dec_psf" if "dec_psf" in rdf.columns else "dec"
-            det_ra_med = float(rdf[ra_col].drop_nulls().median())
-            det_dec_med = float(rdf[dec_col].drop_nulls().median())
-            try:
-                lenses, backend = query_gaia_lenses_cone(
-                    det_ra_med,
-                    det_dec_med,
-                    radius_deg=0.10,
-                    cache=cache,
-                )
-            except Exception:
-                return None
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            loaded = [r for r in pool.map(_load_cat, det_keys) if r is not None]
+        if not loaded:
+            continue
+
+        all_ra_mins, all_ra_maxs, all_dec_mins, all_dec_maxs = [], [], [], []
+        for _k, rdf in loaded:
+            rc = "ra_psf" if "ra_psf" in rdf.columns else "ra"
+            dc = "dec_psf" if "dec_psf" in rdf.columns else "dec"
+            r_col = rdf[rc].drop_nulls()
+            d_col = rdf[dc].drop_nulls()
+            if len(r_col) > 0 and len(d_col) > 0:
+                all_ra_mins.append(float(r_col.min()))
+                all_ra_maxs.append(float(r_col.max()))
+                all_dec_mins.append(float(d_col.min()))
+                all_dec_maxs.append(float(d_col.max()))
+        if not all_ra_mins:
+            continue
+
+        dec_center = 0.5 * (min(all_dec_mins) + max(all_dec_maxs))
+        ra_center = 0.5 * (min(all_ra_mins) + max(all_ra_maxs))
+        cos_d = max(math.cos(math.radians(dec_center)), 0.05)
+        half_ra = 0.5 * (max(all_ra_maxs) - min(all_ra_mins)) * cos_d
+        half_dec = 0.5 * (max(all_dec_maxs) - min(all_dec_mins))
+        cone_radius_deg = min(max(math.hypot(half_ra, half_dec) + 0.05, 0.15), 0.75)
+
+        # Rate-limited single program-level Gaia DR4 cone query centered on actual WFI footprint
+        try:
+            prog_lenses, prog_backend = query_gaia_lenses_cone(
+                ra_center,
+                dec_center,
+                radius_deg=cone_radius_deg,
+                cache=cache,
+            )
+        except Exception:
+            prog_lenses, prog_backend = [], "unavailable"
+
+        if prog_backend != "unavailable":
+            backends_used.add(prog_backend)
+        prog_lenses_seen = {lens.source_id for lens in prog_lenses}
+
+        det_results: list[tuple[list[MesolensingCandidate], dict[str, int]]] = []
+        for l4_key, rdf in loaded:
             cands, st = crossmatch_detector_catalog(
-                lenses,
+                prog_lenses,
                 rdf,
-                program=_prog,
+                program=prog,
                 l4_key=l4_key,
                 t_window_min=t_window_min,
                 t_window_max=t_window_max,
@@ -591,16 +663,9 @@ def run_commissioning_sweep(
                 min_shift_mas=min_shift_mas,
                 vet_stamps=vet_stamps,
             )
-            return cands, st, lenses, backend
+            det_results.append((cands, st))
 
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            det_results = [r for r in pool.map(_process_detector, det_keys) if r is not None]
-
-        for cands, st, lenses, backend in det_results:
-            prog_backend = backend
-            backends_used.add(backend)
-            for lens in lenses:
-                prog_lenses_seen.add(lens.source_id)
+        for cands, st in det_results:
             funnel["roman_detectors_swept"] += 1
             funnel["roman_sources_raw"] += st["roman_sources_raw"]
             funnel["roman_sources_clean"] += st["roman_sources_clean"]

@@ -34,4 +34,5 @@ This page lists the astronomy, survey, instrumentation, and software acronyms us
 | **TAP** | Table Access Protocol | Virtual Observatory web protocol for executing remote ADQL queries against catalog servers. |
 | **UTC** | Coordinated Universal Time | Primary civil and astronomical time standard used for observation timestamps and event ephemerides. |
 | **WCS** | World Coordinate System | Geometric calibration mapping sky coordinates (RA, Dec) to detector pixel coordinates. |
+| **WD** | White Dwarf | Degenerate stellar remnant of a low-to-intermediate-mass star, a prime target for model-independent astrometric mass measurement. |
 | **WFI** | Wide Field Instrument | Primary 300-megapixel, 18-detector near-infrared (`0.5–2.3 µm`, `0.11''/pix`, `0.28 deg²`) camera and grism/prism instrument aboard Roman. |

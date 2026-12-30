@@ -55,6 +55,11 @@ def main() -> int:
         help="End of closest-approach window in Julian years (default: 2031.0).",
     )
     parser.add_argument(
+        "--coadds",
+        action="store_true",
+        help="Sweep stacked Roman L4 skycell coadd catalogs instead of single exposures.",
+    )
+    parser.add_argument(
         "--no-stamps",
         action="store_true",
         help="Skip Roman L2 _cal.asdf postage-stamp pixel vetting.",
@@ -71,6 +76,7 @@ def main() -> int:
         program_ids=args.programs,
         max_programs=args.max_programs,
         max_detectors_per_program=args.max_detectors,
+        use_coadds=args.coadds,
         t_window_min=args.t_min,
         t_window_max=args.t_max,
         min_shift_mas=args.min_shift_mas,

@@ -28,7 +28,8 @@
       "roman/public/1053/L4/r0105301001001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1053/L4/r0105301001001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1053/L4/r0105301001001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1019",
@@ -93,7 +94,8 @@
       "roman/public/1019/L4/r0101902009001001001_0001_wfi16_f184_cat.parquet",
       "roman/public/1019/L4/r0101902009001001001_0001_wfi17_f184_cat.parquet",
       "roman/public/1019/L4/r0101902009001001001_0001_wfi18_f184_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1059",
@@ -124,7 +126,8 @@
       "roman/public/1059/L4/r0105901001001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1059/L4/r0105901001001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1059/L4/r0105901001001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1054",
@@ -155,7 +158,8 @@
       "roman/public/1054/L4/r0105401002001001001_0001_wfi16_f146_cat.parquet",
       "roman/public/1054/L4/r0105401002001001001_0001_wfi17_f146_cat.parquet",
       "roman/public/1054/L4/r0105401002001001001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1093",
@@ -186,7 +190,8 @@
       "roman/public/1093/L4/r0109301001001001001_0001_wfi16_f213_cat.parquet",
       "roman/public/1093/L4/r0109301001001001001_0001_wfi17_f213_cat.parquet",
       "roman/public/1093/L4/r0109301001001001001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1009",
@@ -217,7 +222,8 @@
       "roman/public/1009/L4/r0100902001001001001_0001_wfi16_f213_cat.parquet",
       "roman/public/1009/L4/r0100902001001001001_0001_wfi17_f213_cat.parquet",
       "roman/public/1009/L4/r0100902001001001001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1007",
@@ -248,7 +254,8 @@
       "roman/public/1007/L4/r0100701001001001001_0001_wfi16_f213_cat.parquet",
       "roman/public/1007/L4/r0100701001001001001_0001_wfi17_f213_cat.parquet",
       "roman/public/1007/L4/r0100701001001001001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1043",
@@ -279,7 +286,8 @@
       "roman/public/1043/L4/r0104301001001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1043/L4/r0104301001001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1043/L4/r0104301001001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1092",
@@ -310,7 +318,8 @@
       "roman/public/1092/L4/r0109202001001001001_0001_wfi16_f184_cat.parquet",
       "roman/public/1092/L4/r0109202001001001001_0001_wfi17_f184_cat.parquet",
       "roman/public/1092/L4/r0109202001001001001_0001_wfi18_f184_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1026",
@@ -521,7 +530,8 @@
       "roman/public/1026/L4/r0102601001001001001_0001_wfi16_f146_cat.parquet",
       "roman/public/1026/L4/r0102601001001001001_0001_wfi17_f146_cat.parquet",
       "roman/public/1026/L4/r0102601001001001001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1087",
@@ -552,7 +562,8 @@
       "roman/public/1087/L4/r0108701001001001001_0001_wfi16_f146_cat.parquet",
       "roman/public/1087/L4/r0108701001001001001_0001_wfi17_f146_cat.parquet",
       "roman/public/1087/L4/r0108701001001001001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1085",
@@ -583,7 +594,8 @@
       "roman/public/1085/L4/r0108503005001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1085/L4/r0108503005001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1085/L4/r0108503005001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1083",
@@ -614,7 +626,8 @@
       "roman/public/1083/L4/r0108301001001001001_0001_wfi16_f146_cat.parquet",
       "roman/public/1083/L4/r0108301001001001001_0001_wfi17_f146_cat.parquet",
       "roman/public/1083/L4/r0108301001001001001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1012",
@@ -679,7 +692,8 @@
       "roman/public/1012/L4/r0101201001001001001_0001_wfi16_f106_cat.parquet",
       "roman/public/1012/L4/r0101201001001001001_0001_wfi17_f106_cat.parquet",
       "roman/public/1012/L4/r0101201001001001001_0001_wfi18_f106_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1015",
@@ -744,7 +758,8 @@
       "roman/public/1015/L4/r0101501001001001001_0001_wfi16_f158_cat.parquet",
       "roman/public/1015/L4/r0101501001001001001_0001_wfi17_f158_cat.parquet",
       "roman/public/1015/L4/r0101501001001001001_0001_wfi18_f158_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1033",
@@ -827,7 +842,8 @@
       "roman/public/1033/L4/r0103301003001001001_0001_wfi16_f146_cat.parquet",
       "roman/public/1033/L4/r0103301003001001001_0001_wfi17_f146_cat.parquet",
       "roman/public/1033/L4/r0103301003001001001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1096",
@@ -858,7 +874,8 @@
       "roman/public/1096/L4/r0109602005001005001_0001_wfi16_f184_cat.parquet",
       "roman/public/1096/L4/r0109602005001005001_0001_wfi17_f184_cat.parquet",
       "roman/public/1096/L4/r0109602005001005001_0001_wfi18_f184_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1034",
@@ -1085,7 +1102,8 @@
       "roman/public/1034/L4/r0103401001001001001_0001_wfi16_f146_cat.parquet",
       "roman/public/1034/L4/r0103401001001001001_0001_wfi17_f146_cat.parquet",
       "roman/public/1034/L4/r0103401001001001001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1042",
@@ -1116,7 +1134,8 @@
       "roman/public/1042/L4/r0104201001001020001_0001_wfi16_f184_cat.parquet",
       "roman/public/1042/L4/r0104201001001020001_0001_wfi17_f184_cat.parquet",
       "roman/public/1042/L4/r0104201001001020001_0001_wfi18_f184_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1088",
@@ -1147,7 +1166,8 @@
       "roman/public/1088/L4/r0108801001001001001_0001_wfi16_f106_cat.parquet",
       "roman/public/1088/L4/r0108801001001001001_0001_wfi17_f106_cat.parquet",
       "roman/public/1088/L4/r0108801001001001001_0001_wfi18_f106_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1084",
@@ -1178,7 +1198,8 @@
       "roman/public/1084/L4/r0108402001001001001_0001_wfi16_f184_cat.parquet",
       "roman/public/1084/L4/r0108402001001001001_0001_wfi17_f184_cat.parquet",
       "roman/public/1084/L4/r0108402001001001001_0001_wfi18_f184_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1018",
@@ -1209,7 +1230,8 @@
       "roman/public/1018/L4/r0101801003001001001_0001_wfi16_f146_cat.parquet",
       "roman/public/1018/L4/r0101801003001001001_0001_wfi17_f146_cat.parquet",
       "roman/public/1018/L4/r0101801003001001001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1006",
@@ -1240,7 +1262,8 @@
       "roman/public/1006/L4/r0100601001001001001_0001_wfi16_f213_cat.parquet",
       "roman/public/1006/L4/r0100601001001001001_0001_wfi17_f213_cat.parquet",
       "roman/public/1006/L4/r0100601001001001001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1041",
@@ -1305,7 +1328,8 @@
       "roman/public/1041/L4/r0104101001001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1041/L4/r0104101001001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1041/L4/r0104101001001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1008",
@@ -1336,7 +1360,8 @@
       "roman/public/1008/L4/r0100801001001001001_0001_wfi16_f213_cat.parquet",
       "roman/public/1008/L4/r0100801001001001001_0001_wfi17_f213_cat.parquet",
       "roman/public/1008/L4/r0100801001001001001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1029",
@@ -1455,7 +1480,8 @@
       "roman/public/1029/L4/r0102901001001001001_0001_wfi16_f129_cat.parquet",
       "roman/public/1029/L4/r0102901001001001001_0001_wfi17_f129_cat.parquet",
       "roman/public/1029/L4/r0102901001001001001_0001_wfi18_f129_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1028",
@@ -1486,7 +1512,8 @@
       "roman/public/1028/L4/r0102801001001003001_0001_wfi16_f146_cat.parquet",
       "roman/public/1028/L4/r0102801001001003001_0001_wfi17_f146_cat.parquet",
       "roman/public/1028/L4/r0102801001001003001_0001_wfi18_f146_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1047",
@@ -1517,7 +1544,8 @@
       "roman/public/1047/L4/r0104701001001002001_0001_wfi16_f213_cat.parquet",
       "roman/public/1047/L4/r0104701001001002001_0001_wfi17_f213_cat.parquet",
       "roman/public/1047/L4/r0104701001001002001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1032",
@@ -1654,7 +1682,8 @@
       "roman/public/1032/L4/r0103201001001001001_0001_wfi16_f129_cat.parquet",
       "roman/public/1032/L4/r0103201001001001001_0001_wfi17_f129_cat.parquet",
       "roman/public/1032/L4/r0103201001001001001_0001_wfi18_f129_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1086",
@@ -1685,7 +1714,8 @@
       "roman/public/1086/L4/r0108601001001001001_0001_wfi16_f106_cat.parquet",
       "roman/public/1086/L4/r0108601001001001001_0001_wfi17_f106_cat.parquet",
       "roman/public/1086/L4/r0108601001001001001_0001_wfi18_f106_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1024",
@@ -1716,7 +1746,8 @@
       "roman/public/1024/L4/r0102406034001002001_0001_wfi16_f106_cat.parquet",
       "roman/public/1024/L4/r0102406034001002001_0001_wfi17_f106_cat.parquet",
       "roman/public/1024/L4/r0102406034001002001_0001_wfi18_f106_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1055",
@@ -1747,7 +1778,8 @@
       "roman/public/1055/L4/r0105501001001001001_0001_wfi16_f213_cat.parquet",
       "roman/public/1055/L4/r0105501001001001001_0001_wfi17_f213_cat.parquet",
       "roman/public/1055/L4/r0105501001001001001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1040",
@@ -1794,7 +1826,8 @@
       "roman/public/1040/L4/r0104001001001001001_0001_wfi16_f129_cat.parquet",
       "roman/public/1040/L4/r0104001001001001001_0001_wfi17_f129_cat.parquet",
       "roman/public/1040/L4/r0104001001001001001_0001_wfi18_f129_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1049",
@@ -1825,7 +1858,8 @@
       "roman/public/1049/L4/r0104901001001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1049/L4/r0104901001001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1049/L4/r0104901001001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1020",
@@ -1856,7 +1890,8 @@
       "roman/public/1020/L4/r0102001002001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1020/L4/r0102001002001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1020/L4/r0102001002001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1014",
@@ -2071,7 +2106,8 @@
       "roman/public/1014/L4/r0101401001001001001_0001_wfi16_f158_cat.parquet",
       "roman/public/1014/L4/r0101401001001001001_0001_wfi17_f158_cat.parquet",
       "roman/public/1014/L4/r0101401001001001001_0001_wfi18_f158_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1013",
@@ -2298,7 +2334,8 @@
       "roman/public/1013/L4/r0101301001001001001_0001_wfi16_f158_cat.parquet",
       "roman/public/1013/L4/r0101301001001001001_0001_wfi17_f158_cat.parquet",
       "roman/public/1013/L4/r0101301001001001001_0001_wfi18_f158_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1017",
@@ -2535,7 +2572,8 @@
       "roman/public/1017/L4/r0101701001001001001_0001_wfi16_f158_cat.parquet",
       "roman/public/1017/L4/r0101701001001001001_0001_wfi17_f158_cat.parquet",
       "roman/public/1017/L4/r0101701001001001001_0001_wfi18_f158_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1016",
@@ -2762,7 +2800,8 @@
       "roman/public/1016/L4/r0101601001001001001_0001_wfi16_f158_cat.parquet",
       "roman/public/1016/L4/r0101601001001001001_0001_wfi17_f158_cat.parquet",
       "roman/public/1016/L4/r0101601001001001001_0001_wfi18_f158_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1062",
@@ -2793,7 +2832,8 @@
       "roman/public/1062/L4/r0106201001001001001_0001_wfi16_f062_cat.parquet",
       "roman/public/1062/L4/r0106201001001001001_0001_wfi17_f062_cat.parquet",
       "roman/public/1062/L4/r0106201001001001001_0001_wfi18_f062_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1061",
@@ -2824,7 +2864,8 @@
       "roman/public/1061/L4/r0106101001001003001_0001_wfi16_f213_cat.parquet",
       "roman/public/1061/L4/r0106101001001003001_0001_wfi17_f213_cat.parquet",
       "roman/public/1061/L4/r0106101001001003001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1089",
@@ -2855,7 +2896,8 @@
       "roman/public/1089/L4/r0108903032001001001_0001_wfi16_f158_cat.parquet",
       "roman/public/1089/L4/r0108903032001001001_0001_wfi17_f158_cat.parquet",
       "roman/public/1089/L4/r0108903032001001001_0001_wfi18_f158_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1060",
@@ -2886,7 +2928,8 @@
       "roman/public/1060/L4/r0106001001001001001_0001_wfi16_f213_cat.parquet",
       "roman/public/1060/L4/r0106001001001001001_0001_wfi17_f213_cat.parquet",
       "roman/public/1060/L4/r0106001001001001001_0001_wfi18_f213_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   },
   {
     "program_id": "1023",
@@ -2917,6 +2960,7 @@
       "roman/public/1023/L4/r0102301001001001001_0001_wfi16_f158_cat.parquet",
       "roman/public/1023/L4/r0102301001001001001_0001_wfi17_f158_cat.parquet",
       "roman/public/1023/L4/r0102301001001001001_0001_wfi18_f158_cat.parquet"
-    ]
+    ],
+    "sample_coadd_l4_keys": []
   }
 ]

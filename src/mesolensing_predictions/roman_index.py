@@ -10,7 +10,7 @@ from __future__ import annotations
 import io
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import asdf
@@ -67,6 +67,7 @@ class RomanProgramInfo:
     obs_date: str
     sample_wcs_key: str
     sample_l4_keys: list[str]
+    sample_coadd_l4_keys: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -167,10 +168,18 @@ def inspect_roman_program(program_id: str, *, timeout: float = 20.0) -> RomanPro
     by_detector: dict[str, str] = {}
     for key in l4_keys:
         parts = key.split("_")
-        det = next((p for p in parts if p.startswith("wfi")), key)
-        if det not in by_detector:
+        det = next((p for p in parts if p.startswith("wfi")), None)
+        if det is not None and det not in by_detector:
             by_detector[det] = key
     sample_l4 = [by_detector[d] for d in sorted(by_detector)]
+
+    # Also list stacked L4 skycell coadd catalogs (`r0{prog}_p_*_cat.parquet`)
+    coadd_keys = list_s3_keys(
+        f"roman/public/{program_id}/L4/r0{program_id}_",
+        suffix="_cat.parquet",
+        max_keys=100,
+        timeout=timeout,
+    )
 
     return RomanProgramInfo(
         program_id=program_id,
@@ -183,6 +192,7 @@ def inspect_roman_program(program_id: str, *, timeout: float = 20.0) -> RomanPro
         obs_date=obs_date,
         sample_wcs_key=sample_wcs,
         sample_l4_keys=sample_l4,
+        sample_coadd_l4_keys=coadd_keys,
     )
 
 
@@ -232,5 +242,7 @@ def read_roman_l4_catalog(
 
 
 def matching_l2_cal_key(l4_cat_key: str) -> str:
-    """Map a Roman `L4/*_cat.parquet` S3 key to its corresponding `L2/*_cal.asdf` key."""
+    """Map a Roman `L4/*_cat.parquet` S3 key to its corresponding `L2/*_cal.asdf` or `L3/*_coadd.asdf` key."""
+    if "_p_" in l4_cat_key:
+        return l4_cat_key.replace("/L4/", "/L3/").replace("_cat.parquet", "_coadd.asdf")
     return l4_cat_key.replace("/L4/", "/L2/").replace("_cat.parquet", "_cal.asdf")
