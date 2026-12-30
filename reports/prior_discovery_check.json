@@ -1,0 +1,24 @@
+{
+  "checked_at_utc": "2026-12-30T02:43:32.816309+00:00",
+  "query": {
+    "identifiers": [
+      "4658180624326085120",
+      "4062606580309389568"
+    ],
+    "ra_deg": null,
+    "dec_deg": null,
+    "radius_arcsec": 30.0,
+    "keywords": []
+  },
+  "counts": {
+    "arxiv": 0,
+    "zenodo": 0,
+    "skydex": 0,
+    "total": 0
+  },
+  "arxiv_hits": [],
+  "zenodo_hits": [],
+  "skydex_hits": [],
+  "errors": [],
+  "has_prior_hits": false
+}

@@ -1,0 +1,61 @@
+name: Weekly Roman WFI Mesolensing Sweep
+
+on:
+  schedule:
+    - cron: "0 8 * * 1" # Every Monday at 08:00 UTC
+  workflow_dispatch:
+    inputs:
+      max_programs:
+        description: "Maximum low-latitude Roman programs to sweep"
+        required: false
+        default: "6"
+      max_detectors:
+        description: "Maximum WFI detectors per program"
+        required: false
+        default: "18"
+      min_shift_mas:
+        description: "Minimum peak astrometric shift in mas"
+        required: false
+        default: "0.15"
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --all-extras
+
+      - name: Run live Gaia DR4 x Roman WFI sweep
+        run: |
+          uv run python scripts/run_sweep.py \
+            --max-programs "${{ inputs.max_programs || '6' }}" \
+            --max-detectors "${{ inputs.max_detectors || '18' }}" \
+            --t-min 2026.5 \
+            --t-max 2036.0 \
+            --min-shift-mas "${{ inputs.min_shift_mas || '0.15' }}" \
+            --max-beta-mas 1500
+
+      - name: Generate diagnostic figures
+        run: uv run python scripts/generate_figures.py
+
+      - name: Upload sweep catalogs and figures
+        uses: actions/upload-artifact@v4
+        with:
+          name: roman-mesolensing-sweep
+          path: |
+            data/pipeline_summary.json
+            data/mesolensing_candidates.json
+            data/mesolensing_candidates.csv
+            data/roman_commissioning_index.json
+            figures/*.png
