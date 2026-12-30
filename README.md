@@ -5,9 +5,9 @@ An astronomy research project predicting **astrometric microlensing ("mesolensin
 ---
 
 <!-- sync-assert: data/pipeline_summary.json:funnel.roman_public_programs_indexed=44 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.roman_detectors_swept=108 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.roman_sources_clean=2692090 -->
-<!-- sync-assert: data/pipeline_summary.json:funnel.gaia_lenses_queried=1838 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.roman_detectors_swept=180 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.roman_sources_clean=4414069 -->
+<!-- sync-assert: data/pipeline_summary.json:funnel.gaia_lenses_queried=2472 -->
 <!-- sync-assert: data/pipeline_summary.json:funnel.stamp_vetted_clean_events=1 -->
 
 ## Why This Matters (Plain-English Summary)
@@ -23,8 +23,8 @@ Until now, predicted astrometric-microlensing catalogs were limited by optical b
 ## Current Results
 
 * **Roman public commissioning programs indexed:** **44** programs on `s3://stpubdata/roman/public/` with `L4` Parquet catalogs (`data/roman_commissioning_index.json`).
-* **Live *Gaia* DR4 × *Roman* WFI commissioning sweep:** **108** WFI detectors across 6 Galactic Plane, Bulge, Anticenter, and LMC programs (`1053`, `1019`, `1059`, `1054`, `1093`, `1018`), cross-matching **2,692,090** clean PSF-fitted *Roman* sources against **1,838** live **ESA *Gaia* DR4** foreground lenses (**775** inside detector footprints).
-* **Clean stamp-vetted mesolensing event (`2026.5–2036.0`):** **1** verified isolated white-dwarf event — **`RM-1018-783488-4127`** (`Gaia DR4 4658081462134783488`, $d = 68.4\text{ pc}$, $\mu = 305.9\text{ mas yr}^{-1}$, $t_0 = 2034\text{-}05\text{-}03$, $\beta_{\min} = 140.5 \pm 45.4\text{ mas}$, $\delta\theta_{\max} = 0.521 \pm 0.220\text{ mas}$, $P(\ge 0.15\text{ mas}) = 99.7\%$, `L2` `SNR = 715.1`, 0 prior hits on arXiv/Zenodo/Skydex) — plus 3 diffraction-spike false positives automatically rejected by our 12-sector `L2` stamp vetter (see [Results](docs/results.md)).
+* **Live *Gaia* DR4 × *Roman* WFI commissioning sweep:** **180** WFI detectors across 10 Galactic Plane, Bulge, Anticenter, and LMC programs (`1053`, `1019`, `1059`, `1054`, `1093`, `1009`, `1018`, `1006`, `1041`, `1008`), cross-matching **4,414,069** clean PSF-fitted *Roman* sources against **2,472** *Gaia* foreground lenses (**1,051** inside detector footprints).
+* **Confirmed clean isolated white-dwarf event (`2026.5–2036.0`):** **`RM-1018-783488-4127`** (`Gaia DR4 4658081462134783488`, $d = 68.4\text{ pc}$, $\mu = 305.9\text{ mas yr}^{-1}$, $t_0 = 2034\text{-}05\text{-}03$, $\beta_{\min} = 140.5 \pm 45.4\text{ mas}$, $\delta\theta_{\max} = 0.521 \pm 0.270\text{ mas}$, $P(\ge 0.15\text{ mas}) = 99.7\%$, `L2` `SNR = 715.1`). The stationary LMC background star is independently confirmed in 3 *Roman* filters (`F062`, `F146`, `F213`) and VISTA VMC DR6 (`61 mas` offset over >11 years, ruling out a co-moving companion), with 0 prior hits on arXiv, Zenodo, and Skydex (draft staged in [skydex_draft_rm1018-wd4658081462134783488.md](reports/skydex_draft_rm1018-wd4658081462134783488.md); see [Results](docs/results.md)).
 * **Verification & automation:** Run `.\verify.ps1 -StrictAcronyms -StrictSync` locally, or rely on `.github/workflows/ci.yml` and the weekly `.github/workflows/roman_sweep.yml` GitHub Actions sweep.
 
 ---
@@ -33,7 +33,7 @@ Until now, predicted astrometric-microlensing catalogs were limited by optical b
 
 ```powershell
 uv sync --all-extras
-uv run python scripts/run_sweep.py --max-programs 6 --max-detectors 18
+uv run python scripts/run_sweep.py --max-programs 10 --max-detectors 18
 uv run python scripts/generate_figures.py
 .\verify.ps1 -StrictAcronyms -StrictSync
 ```
@@ -46,4 +46,4 @@ uv run python scripts/generate_figures.py
 * **[Process & Pipeline](docs/process.md)** — *Gaia* DR4/DR3 queries, *Roman* `L4/*_cat.parquet` S3 cone searches, `--coadds` mode, `L2` diffraction-spike vetting, and `src/mesolensing_predictions/model_router.py` routing.
 * **[The Science](docs/science.md)** — Einstein angular radii, unblended and luminous-lens astrometric centroid shifts, Sun–Earth L2 parallax motion, and 5D covariance propagation.
 * **[Acronyms & Glossary](docs/acronyms.md)** — Alphabetical guide to every astronomy, survey, and software acronym used in this repository.
-* **Skydex Submissions** — *None yet* (author index: [`skydex.org/u/thedavidwilson`](https://skydex.org/u/thedavidwilson)).
+* **Skydex Submissions** — Draft ready for `RM-1018-783488-4127` ([skydex_draft_rm1018-wd4658081462134783488.md](reports/skydex_draft_rm1018-wd4658081462134783488.md); author index: [`skydex.org/u/thedavidwilson`](https://skydex.org/u/thedavidwilson)).
